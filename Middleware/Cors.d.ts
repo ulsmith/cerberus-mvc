@@ -12,6 +12,15 @@ import Response from '../System/Response';
  */
 export default class Cors<T> extends Middleware<T> {
 
+	/**
+	 * @public @static @method corsHeaders
+	 * @description Build CORS headers when the request origin is on the allow list
+	 * @param {String} origin The request Origin header
+	 * @param {String} corsList Comma separated allow list from CMVC_CORS_LIST
+	 * @return {Object} CORS headers, or an empty object when the origin is not allowed
+	 */
+	static corsHeaders(origin: string, corsList: string): { [key: string]: string };
+
     /**
 	 * @public @method out
 	 * @description Invoke middleware for outgoing response

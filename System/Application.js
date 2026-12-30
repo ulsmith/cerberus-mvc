@@ -2,6 +2,7 @@
 
 const Request = require('./Request');
 const Response = require('./Response');
+const Cors = require('../Middleware/Cors');
 const Path = require('path');
 
 /**
@@ -50,7 +51,7 @@ class Application {
 		this.globals.$environment.CMVC_ADDRESS = this.globals.$environment.CMVC_ADDRESS || 'localhost';
 		this.globals.$environment.CMVC_VERSION = this.globals.$environment.CMVC_VERSION || 'x.x.x';
 		this.globals.$environment.CMVC_MODE = this.globals.$environment.CMVC_MODE || 'development';
-		this.globals.$environment.CMVC_CORS_LIST = this.globals.$environment.CMVC_CORS_LIST || 'http://localhost,http://localhost:5173,http://localhost:4173';
+		this.globals.$environment.CMVC_CORS_LIST = this.globals.$environment.CMVC_CORS_LIST || this.globals.$environment.API_CORS_LIST || 'http://localhost,http://localhost:5173,http://localhost:4173';
 		this.globals.$environment.CMVC_LOGGING = this.globals.$environment.CMVC_LOGGING || 'all';
 		this.globals.$environment.CMVC_PATH_SHIFT = this.globals.$environment.CMVC_PATH_SHIFT;
 		this.globals.$environment.CMVC_PATH_UNSHIFT = this.globals.$environment.CMVC_PATH_UNSHIFT;
@@ -122,11 +123,7 @@ class Application {
 					status: 404,
 					headers: {
 						'Content-Type': 'application/json',
-						'Access-Control-Allow-Origin': request && request.headers && request.headers.Origin ? request.headers.Origin : '*',
-						'Access-Control-Allow-Credentials': 'true',
-						'Access-Control-Allow-Headers': 'Accept, Cache-Control, Content-Type, Content-Length, Authorization, Pragma, Expires',
-						'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
-						'Access-Control-Expose-Headers': 'Cache-Control, Content-Type, Authorization, Pragma, Expires'
+						...Cors.corsHeaders(request && request.headers && (request.headers.Origin || request.headers.origin), this.globals.$environment.CMVC_CORS_LIST)
 					},
 					body: `404 Not Found [${request.path}]`
 				})).get()).then((res) => this._middleware.end.reduce((p, mw) => p.then((r) => mw.end(r)), Promise.resolve()).then(() => res)); // make sure we end any started middleware on failure
@@ -185,11 +182,7 @@ class Application {
 							status: 409,
 							headers: {
 								'Content-Type': 'application/json',
-								'Access-Control-Allow-Origin': req && req.headers && req.headers.Origin ? req.headers.Origin : '*',
-								'Access-Control-Allow-Credentials': 'true',
-								'Access-Control-Allow-Headers': 'Accept, Cache-Control, Content-Type, Content-Length, Authorization, Pragma, Expires',
-								'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
-								'Access-Control-Expose-Headers': 'Cache-Control, Content-Type, Authorization, Pragma, Expires'
+								...Cors.corsHeaders(req && req.headers && (req.headers.Origin || req.headers.origin), this.globals.$environment.CMVC_CORS_LIST)
 							},
 							body: `409 Resource missing for [${req.path}], cannot resolve controller automatically due to incorrect PWD on host, or incorrect controllerDir set`
 						})).get());
@@ -199,11 +192,7 @@ class Application {
 						status: 500,
 						headers: {
 							'Content-Type': 'application/json',
-							'Access-Control-Allow-Origin': req && req.headers && req.headers.Origin ? req.headers.Origin : '*',
-							'Access-Control-Allow-Credentials': 'true',
-							'Access-Control-Allow-Headers': 'Accept, Cache-Control, Content-Type, Content-Length, Authorization, Pragma, Expires',
-							'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
-							'Access-Control-Expose-Headers': 'Cache-Control, Content-Type, Authorization, Pragma, Expires'
+							...Cors.corsHeaders(req && req.headers && (req.headers.Origin || req.headers.origin), this.globals.$environment.CMVC_CORS_LIST)
 						},
 						body: `500 Server Error [${req.path}]`
 					})).get());
@@ -216,11 +205,7 @@ class Application {
 						status: 405,
 						headers: {
 							'Content-Type': 'application/json',
-							'Access-Control-Allow-Origin': req && req.headers && req.headers.Origin ? req.headers.Origin : '*',
-							'Access-Control-Allow-Credentials': 'true',
-							'Access-Control-Allow-Headers': 'Accept, Cache-Control, Content-Type, Content-Length, Authorization, Pragma, Expires',
-							'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS, PATCH',
-							'Access-Control-Expose-Headers': 'Cache-Control, Content-Type, Authorization, Pragma, Expires'
+							...Cors.corsHeaders(req && req.headers && (req.headers.Origin || req.headers.origin), this.globals.$environment.CMVC_CORS_LIST)
 						},
 						body: `405 Method not allowed [${req.method}] for [${req.path}]`
 					})).get());

@@ -1,5 +1,13 @@
 # RELEASE
 
+## 5.0.0
+
+This change is breaking!
+
+CORS now reflects `Access-Control-Allow-Origin` only when the request Origin is listed in `CMVC_CORS_LIST`. Previously any Origin was echoed with credentials, so a cookie-authenticated API could be read from another origin.
+
+Set `CMVC_CORS_LIST` to the real front-end origins, comma separated, including scheme and port. Existing CLI templates that still set `API_CORS_LIST` are accepted as a fallback. If neither is set, the allow list remains the localhost defaults (`http://localhost`, `http://localhost:5173`, `http://localhost:4173`). Apps that relied on reflecting every Origin need to add their front-end origins before upgrading.
+
 ## 4.0.4
 
 Fix string on where criteria for update method on ModelPG
